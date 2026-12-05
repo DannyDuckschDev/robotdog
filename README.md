@@ -18,7 +18,10 @@ Early prototyping. Working on the head first, one servo at a time, on a borrowed
 - [x] Left and right eye tested (`tests/eyes/eye_sweep`, `tests/eyes/eye_sweep_right`)
 - [x] Lower lip moves: closed 165°, open 80° (`tests/lower_lip/lower_lip_sweep`). Still jumps at the start and jerks while moving. A stronger servo is on hand as a backup, but not needed for now.
 - [ ] Jaw servo tested and calibrated on hardware
-- [ ] Remaining head servos (eyelid, ears) tested and calibrated
+- [ ] Eyelid: first calibration done (`tests/eyelid/eyelid_sweep`, closed 210°, open 50°). The lids start too far up, so it still needs fixing
+- [ ] Eyelid: wire the servo to pin 7 (cables not set up yet)
+- [ ] Eyelid: update the wiring diagram once it is cabled (row and wire colours in `bench/wiring.json`)
+- [ ] Ears tested and calibrated
 - [ ] Inner-neck/top-base printed in PETG ([#5](https://github.com/DannyDuckschDev/robotdog/issues/5))
 - [ ] Head printed and assembled
 - [ ] Mouth code refactored once its full functionality is decided ([#4](https://github.com/DannyDuckschDev/robotdog/issues/4), version 3.0)
@@ -89,7 +92,7 @@ Coglet's nine head servos, with the Uno pin each one gets. The live version, wit
 | Roll (neck) | — | Not used for now |
 | Left eye | 6 | Wired (row 15) |
 | Right eye | 5 | Wired (row 19) |
-| Eyelid | 7 | Planned |
+| Eyelid | 7 | Sketch written and calibrated on pin 8; not wired to pin 7 yet |
 | Left ear | 4 | Planned |
 | Right ear | 2 | Planned |
 
