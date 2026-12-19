@@ -13,12 +13,20 @@
 //   Uno GND on the - strip.
 //
 // Serial Monitor, 9600 baud, "New Line":
-//   1 = relaxed   2 = alert   3 = afraid   4 = frozen
+//   1 = relaxed   2 = alert   3 = afraid
 //   b = blink once
 //   x = release all servos (they stop holding)
 //   ? = print all angles
 
 #include <Servo.h>
+
+// The three states, ordered by level: a higher number = more stressed.
+// The order matters for the flowchart: the dog switches up to a higher
+// state at once, but only steps down one level after it has been calm.
+// (Declared at the top so the Arduino IDE knows the type before any
+// function uses it.)
+enum State { RELAXED = 0, ALERT = 1, AFRAID = 2 };
+State state = RELAXED;
 
 // ---------------------------------------------------------------------------
 // One animated servo: knows where it is, where it should go and how fast.
@@ -86,9 +94,6 @@ const int EAR_FORWARD = 100;   // forward
 bool blinking = false;
 byte lidBeforeBlink = LID_OPEN;
 
-enum State { RELAXED, ALERT, AFRAID, FROZEN };
-State state = RELAXED;
-
 void setState(State s) {
   state = s;
   blinking = false;               // a new state cancels a running blink
@@ -114,13 +119,6 @@ void setState(State s) {
       setTarget(earR, EAR_BACK);
       earR.stepMs = 5;            // ears snap back
       Serial.println("State: afraid");
-      break;
-    case FROZEN:                  // stiff and still: ears up, eyes fixed ahead
-      lookAt(0);
-      setTarget(eyelid, LID_OPEN);
-      setTarget(earR, EAR_UP);
-      earR.stepMs = 15;
-      Serial.println("State: frozen");
       break;
   }
 }
@@ -169,12 +167,12 @@ void handleSerial() {
 
   if (c == 'x') {
     for (byte i = 0; i < JOINT_COUNT; i++) joints[i]->servo.detach();
-    Serial.println("All servos released. 1-4 or b attaches them again.");
+    Serial.println("All servos released. 1-3 or b attaches them again.");
     return;
   }
   if (c == '?') { printAngles(); return; }
-  if (!strchr("1234b", c)) {
-    Serial.println("Commands: 1 relaxed, 2 alert, 3 afraid, 4 frozen, b blink, x release, ? angles");
+  if (!strchr("123b", c)) {
+    Serial.println("Commands: 1 relaxed, 2 alert, 3 afraid, b blink, x release, ? angles");
     return;
   }
 
@@ -187,7 +185,6 @@ void handleSerial() {
   if      (c == '1') setState(RELAXED);
   else if (c == '2') setState(ALERT);
   else if (c == '3') setState(AFRAID);
-  else if (c == '4') setState(FROZEN);
   else if (c == 'b') startBlink();
 }
 
@@ -205,7 +202,7 @@ void setup() {
   }
 
   Serial.println("Head states ready.");
-  Serial.println("1 relaxed, 2 alert, 3 afraid, 4 frozen, b blink, x release, ? angles");
+  Serial.println("1 relaxed, 2 alert, 3 afraid, b blink, x release, ? angles");
   setState(RELAXED);
 }
 
