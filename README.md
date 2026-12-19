@@ -108,8 +108,10 @@ robotdog/
 │   ├── server.py             serves the bench and saves wiring.json
 │   └── wiring.json           which part is on which pin, row and wire colour
 ├── firmware/
-│   └── bench/
-│       └── bench.ino         text-command firmware the bench talks to
+│   ├── bench/
+│   │   └── bench.ino         text-command firmware the bench talks to
+│   └── head_states/
+│       └── head_states.ino   eyes, eyelid and right ear together: emotional states as poses
 ├── docs/
 │   ├── calibration.md        closed / open / neutral angle per servo
 │   ├── setup-guide.md        how the jaw was wired, with photos, and how to add the next servo
@@ -171,6 +173,10 @@ If the compiler reports that `Servo.h` is missing, install the "Servo" library v
 | `tests/eyes/eye_sweep_right` | Right eye on pin 5: the same, with a `MIRRORED` switch so it looks the same way first as the left eye. |
 | `tests/ears/ear_right` | Right ear on pin 11. Starts detached; `s` attaches it at the rest angle (0°, flat back). Then a number moves it there slowly, `+5` / `-5` steps, `b` / `u` / `f` go to flat back / up / forward, `x` releases it. Always stays between 0° and 125°. |
 | `tests/neck/neck_base` | Yaw servo on pin 10, row 30: turns the whole head left and right. Type an angle and it turns there slowly (1° every 20 ms), or type `+` / `-` to move 2°. Always stays between 45° and 135°. |
+
+### Head states
+
+`firmware/head_states` is the first sketch that runs several servos together: left eye (6), right eye (5), eyelid (7) and right ear (11). Each emotional state is a pose, one target angle per servo, and all servos move towards it at the same time without `delay()`. For now the state is chosen in the Serial Monitor (9600 baud): `1` relaxed, `2` alert, `3` afraid, `4` frozen, `b` blink, `x` release all, `?` angles. The distance sensor will choose the state in the next version.
 
 ## Browser bench
 
