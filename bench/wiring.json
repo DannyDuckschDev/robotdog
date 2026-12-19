@@ -2,7 +2,7 @@
   "power": {
     "supply": {
       "name": "Servo power (USB 5V)",
-      "source": "USB hub on the Mac",
+      "source": "Phone charger, wall socket",
       "plus": "red",
       "minus": "blue"
     },
@@ -108,7 +108,10 @@
       "name": "Eyelid",
       "type": "servo",
       "pin": 7,
-      "planned": true
+      "row": 40,
+      "closed": 180,
+      "open": 50,
+      "speed": 20
     },
     {
       "id": "ear-l",
@@ -122,6 +125,7 @@
       "name": "Right ear",
       "type": "servo",
       "pin": 11,
+      "row": 35,
       "closed": 0,
       "open": 100,
       "speed": 40
