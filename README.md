@@ -18,7 +18,8 @@ Early prototyping. Working on the head first, one servo at a time, on a borrowed
 - [x] Left and right eye tested (`tests/eyes/eye_sweep`, `tests/eyes/eye_sweep_right`)
 - [x] Lower lip moves: closed 165°, open 80° (`tests/lower_lip/lower_lip_sweep`). Still jumps at the start and jerks while moving. A stronger servo is on hand as a backup, but not needed for now.
 - [ ] Jaw servo tested and calibrated on hardware
-- [ ] Remaining head servos (eyelid, ears) tested and calibrated
+- [x] Right ear tested: flat back 0°, up 40°, forward 100°, max 125° (`tests/ears/ear_right`)
+- [ ] Remaining head servos (eyelid, left ear) tested and calibrated
 - [ ] Inner-neck/top-base printed in PETG ([#5](https://github.com/DannyDuckschDev/robotdog/issues/5))
 - [ ] Head printed and assembled
 - [ ] Mouth code refactored once its full functionality is decided ([#4](https://github.com/DannyDuckschDev/robotdog/issues/4), version 3.0)
@@ -91,7 +92,7 @@ Coglet's nine head servos, with the Uno pin each one gets. The live version, wit
 | Right eye | 5 | Wired (row 19) |
 | Eyelid | 7 | Planned |
 | Left ear | 4 | Planned |
-| Right ear | 2 | Planned |
+| Right ear | 11 | Tested: flat back 0°, up 40°, forward 100°, max 125° |
 
 Measured angles for each servo go in [`docs/calibration.md`](docs/calibration.md).
 
@@ -127,6 +128,9 @@ robotdog/
     │   │   └── neck_nod.ino  nod the neck slowly up and down
     │   └── neck_base/
     │       └── neck_base.ino turn the whole head left and right (typed angle, or + / -)
+    ├── ears/
+    │   └── ear_right/
+    │       └── ear_right.ino right ear: start from rest, move by angle, step or pose
     └── eyes/
         ├── eye_sweep/
         │   └── eye_sweep.ino left eye: look left and right around a center
@@ -165,6 +169,7 @@ If the compiler reports that `Servo.h` is missing, install the "Servo" library v
 | `tests/neck/neck_nod` | Pitch servo on pin 3: nods slowly to each side of the center (`RANGE`, now 45°), three times. Enter nods again; typing an angle sets a new center. |
 | `tests/eyes/eye_sweep` | Left eye on pin 6: looks to each side of the center and back, three times. Each side has its own range. Enter runs it again, a number sets a new center, `r` releases the servo. |
 | `tests/eyes/eye_sweep_right` | Right eye on pin 5: the same, with a `MIRRORED` switch so it looks the same way first as the left eye. |
+| `tests/ears/ear_right` | Right ear on pin 11. Starts detached; `s` attaches it at the rest angle (0°, flat back). Then a number moves it there slowly, `+5` / `-5` steps, `b` / `u` / `f` go to flat back / up / forward, `x` releases it. Always stays between 0° and 125°. |
 | `tests/neck/neck_base` | Yaw servo on pin 10, row 30: turns the whole head left and right. Type an angle and it turns there slowly (1° every 20 ms), or type `+` / `-` to move 2°. Always stays between 45° and 135°. |
 
 ## Browser bench

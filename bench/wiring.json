@@ -121,8 +121,10 @@
       "id": "ear-r",
       "name": "Right ear",
       "type": "servo",
-      "pin": 2,
-      "planned": true
+      "pin": 11,
+      "closed": 0,
+      "open": 100,
+      "speed": 40
     }
   ]
 }
