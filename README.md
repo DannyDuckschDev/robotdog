@@ -176,7 +176,7 @@ If the compiler reports that `Servo.h` is missing, install the "Servo" library v
 
 ### Head states
 
-`firmware/head_states` is the first sketch that runs several servos together: left eye (6), right eye (5), eyelid (7) and right ear (11). Each emotional state is a pose, one target angle per servo, and all servos move towards it at the same time without `delay()`. For now the state is chosen in the Serial Monitor (9600 baud): `1` relaxed, `2` alert, `3` afraid, `b` blink, `x` release all, `?` angles. The distance sensor will choose the state in the next version.
+`firmware/head_states` is the first sketch that runs several servos together: left eye (6), right eye (5), eyelid (7) and right ear (11). Each emotional state is a pose, one target angle per servo, and all servos move towards it at the same time without `delay()`. The servos stay off until `s` (start). Then the state is chosen in the Serial Monitor (9600 baud): `1` relaxed, `2` alert, `3` afraid, `b` blink, `p` park (slowly to the rest pose, then release; do this before unplugging), `x` release all at once, `?` angles. The distance sensor will choose the state in the next version.
 
 ## Browser bench
 

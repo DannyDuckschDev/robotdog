@@ -13,9 +13,12 @@
 //   Uno GND on the - strip.
 //
 // Serial Monitor, 9600 baud, "New Line":
+//   s = start: attach the servos at their rest angles (nothing moves before)
 //   1 = relaxed   2 = alert   3 = afraid
 //   b = blink once
-//   x = release all servos (they stop holding)
+//   p = park: move slowly to the rest pose, then release all servos.
+//       Always park before unplugging, so the next start has nothing to jump.
+//   x = release all servos at once (emergency stop when something buzzes)
 //   ? = print all angles
 
 #include <Servo.h>
@@ -50,6 +53,10 @@ Joint earR   = { "Right ear", 11,   0, 125,   0,   0, 25, 0 };
 
 Joint *joints[] = { &eyeL, &eyeR, &eyelid, &earR };
 const byte JOINT_COUNT = 4;
+
+// Rest pose, same order as joints[]: where each part sits when the power
+// is off. Start and park both use it.
+const byte REST[] = { 80, 80, 50, 0 };
 
 // Called every loop(): moves the servo ONE degree if it is time to.
 // Returns immediately otherwise, so all servos move "at once".
@@ -148,6 +155,45 @@ void updateBlink() {
 
 // ---------------------------------------------------------------------------
 
+// Park: move to the rest pose, release everything once all servos are there.
+bool parking = false;
+
+void startPark() {
+  blinking = false;
+  for (byte i = 0; i < JOINT_COUNT; i++) setTarget(*joints[i], REST[i]);
+  parking = true;
+  Serial.println("Parking...");
+}
+
+void updatePark() {
+  if (!parking) return;
+  for (byte i = 0; i < JOINT_COUNT; i++)
+    if (joints[i]->current != joints[i]->target) return;   // still moving
+  for (byte i = 0; i < JOINT_COUNT; i++) joints[i]->servo.detach();
+  parking = false;
+  Serial.println("Parked and released. Safe to unplug. s starts again.");
+}
+
+bool attachedAll() {
+  for (byte i = 0; i < JOINT_COUNT; i++)
+    if (!joints[i]->servo.attached()) return false;
+  return true;
+}
+
+// Attach one servo at a time at its rest angle.
+void startServos() {
+  for (byte i = 0; i < JOINT_COUNT; i++) {
+    Joint &j = *joints[i];
+    if (j.servo.attached()) continue;
+    j.current = REST[i];
+    j.target = REST[i];
+    j.servo.write(j.current);   // set the angle BEFORE attaching
+    j.servo.attach(j.pin);
+    delay(300);                 // only here, so they don't all start at once
+  }
+  Serial.println("Started at rest pose.");
+}
+
 void printAngles() {
   for (byte i = 0; i < JOINT_COUNT; i++) {
     Serial.print(joints[i]->name);
@@ -166,48 +212,43 @@ void handleSerial() {
   char c = tolower(line.charAt(0));
 
   if (c == 'x') {
+    parking = false;
     for (byte i = 0; i < JOINT_COUNT; i++) joints[i]->servo.detach();
-    Serial.println("All servos released. 1-3 or b attaches them again.");
+    Serial.println("All servos released. s starts again.");
     return;
   }
   if (c == '?') { printAngles(); return; }
-  if (!strchr("123b", c)) {
-    Serial.println("Commands: 1 relaxed, 2 alert, 3 afraid, b blink, x release, ? angles");
+  if (c == 's') { startServos(); setState(RELAXED); return; }
+
+  if (!strchr("123bp", c)) {
+    Serial.println("Commands: s start, 1 relaxed, 2 alert, 3 afraid, b blink, p park, x release, ? angles");
+    return;
+  }
+  if (!attachedAll()) {
+    Serial.println("Servos are off. Start with: s");
     return;
   }
 
-  // re-attach after x, at the angle each servo was at
-  for (byte i = 0; i < JOINT_COUNT; i++) {
-    Joint &j = *joints[i];
-    if (!j.servo.attached()) { j.servo.write(j.current); j.servo.attach(j.pin); }
-  }
-
+  parking = false;
   if      (c == '1') setState(RELAXED);
   else if (c == '2') setState(ALERT);
   else if (c == '3') setState(AFRAID);
   else if (c == 'b') startBlink();
+  else if (c == 'p') startPark();
 }
 
 void setup() {
   Serial.begin(9600);
-
-  // Set each start angle BEFORE attaching, and attach one servo at a time,
-  // so they do not all draw their start-up current at the same moment.
-  // The ear starts at 0: leave it flat back before unplugging.
-  for (byte i = 0; i < JOINT_COUNT; i++) {
-    Joint &j = *joints[i];
-    j.servo.write(j.current);
-    j.servo.attach(j.pin);
-    delay(300);   // only during start-up, never in loop()
-  }
-
-  Serial.println("Head states ready.");
-  Serial.println("1 relaxed, 2 alert, 3 afraid, b blink, x release, ? angles");
-  setState(RELAXED);
+  // Nothing is attached here: the servos stay off until you type s.
+  // A servo cannot report its position, so attaching makes it rush to the
+  // angle at full speed. Park (p) before unplugging to keep that jump small.
+  Serial.println("Head states. Servos are off.");
+  Serial.println("s start, 1 relaxed, 2 alert, 3 afraid, b blink, p park, x release, ? angles");
 }
 
 void loop() {
   handleSerial();
   updateBlink();
+  updatePark();
   for (byte i = 0; i < JOINT_COUNT; i++) updateJoint(*joints[i]);
 }
