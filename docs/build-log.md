@@ -54,3 +54,11 @@ What was done, in order, and why. One entry per step that worked. Details and ph
 - **What:** Yaw servo in the Coglet base on Uno pin 10, breadboard row 30, tested with `tests/neck/neck_base`. The right ear's planned pin moved from 10 to 2.
 - **Why:** The base turns the whole head, so the sketch moves it 1° every 20 ms and never leaves a safe range.
 - **How:** Type an angle in the Serial Monitor, or `+` / `-` for 2° steps. Range 45° to 135° around a center of 90°, and that range works well.
+
+## 9. Right ear
+
+- **What:** Right ear servo, tested with `tests/ears/ear_right`. First tested on pin 10 (the neck yaw pin), then moved to its own pin 11. The planned pin moved from 2 to 11.
+- **Why:** The ear tilts in one plane, from flat back through up to forward. Finding these angles first gives the poses for the emotion states later.
+- **How:** The rest position is 0°, ear flat back. Angles found: up 40°, forward 100°, mechanical limit 125°. The ear cannot go further back than 0°, because the servo's range ends there. The sketch has the poses as `b` / `u` / `f` and never leaves 0° to 125°.
+- **First attempt:** The sketch attached the servo at 90° on startup. A servo cannot report its position, so it rushed from 0° to 90° at full speed under load and the gears jammed with a loud grinding noise. Moving slowly to 90° works fine, so 90° is not a limit; the jump was the problem. Fix: the sketch starts detached, and `s` attaches it at the rest angle (0°). Everything after that moves 1° every 40 ms.
+- **Error along the way:** Upload failed with `cannot open port /dev/cu.usbmodem…: No such file or directory` again. Same fix as before: replug the USB cable until the ON LED lights and pick the `usbmodem` port again under Tools → Port.

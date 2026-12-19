@@ -15,4 +15,4 @@ If a servo buzzes or strains at an angle, it has hit a mechanical stop. Back off
 | Right eye | 5 | 35 | 115 | 80 | row 19, mirrored; 45° below the center, 35° above |
 | Eyelid | 7 | | | | |
 | Left ear | 4 | | | | |
-| Right ear | 2 | | | | |
+| Right ear | 11 | 0 | 125 | 0 | min = flat back (rest), max = forward limit; poses: flat back 0°, up 40°, forward 100°; tested with `tests/ears/ear_right` |
