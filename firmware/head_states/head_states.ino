@@ -49,14 +49,14 @@ struct Joint {
 Joint eyeL   = { "Left eye",   6,  55, 105,  80,  80, 15, 0 };
 Joint eyeR   = { "Right eye",  5,  35, 115,  80,  80, 15, 0 };
 Joint eyelid = { "Eyelid",     7,  50, 180,  50,  50, 10, 0 };
-Joint earR   = { "Right ear", 11,   0, 125,   0,   0, 25, 0 };
+Joint earR   = { "Right ear", 11,  10, 125,  10,  10, 25, 0 };
 
 Joint *joints[] = { &eyeL, &eyeR, &eyelid, &earR };
 const byte JOINT_COUNT = 4;
 
 // Rest pose, same order as joints[]: where each part sits when the power
 // is off. Start and park both use it.
-const byte REST[] = { 80, 80, 50, 0 };
+const byte REST[] = { 80, 80, 50, 10 };
 
 // Called every loop(): moves the servo ONE degree if it is time to.
 // Returns immediately otherwise, so all servos move "at once".
@@ -90,7 +90,7 @@ const int LID_HALF = 115;
 const int LID_DOWN = 180;
 
 // Right ear poses (docs/calibration.md)
-const int EAR_BACK    = 0;     // flat back
+const int EAR_BACK    = 10;    // flat back (0 presses on the stop and hums)
 const int EAR_UP      = 40;    // straight up
 const int EAR_FORWARD = 100;   // forward
 
